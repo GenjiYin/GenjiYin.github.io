@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>方法再多都是下注，要紧的是自己定义风险 — XiaoYinXu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #21262d;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .nav-logo {
+            font-size: 18px;
+            font-weight: bold;
+            color: #58a6ff;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #c9d1d9; }
+
+        .article-wrap {
+            max-width: 860px;
+            margin: 60px auto 80px;
+            padding: 0 40px;
+        }
+
+        .article-header {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #21262d;
+        }
+
+        .article-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .post-category {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .cat-talk { background: rgba(255,123,156,0.12); color: #ff7b9c; border: 1px solid rgba(255,123,156,0.25); }
+
+        .article-date {
+            font-size: 12px;
+            color: #484f58;
+        }
+
+        .article-title {
+            font-size: 28px;
+            color: #e6edf3;
+            font-weight: bold;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .article-subtitle {
+            font-size: 15px;
+            color: #8b949e;
+            line-height: 1.7;
+        }
+
+        .article-body {
+            font-size: 15px;
+            line-height: 1.9;
+            color: #c9d1d9;
+        }
+
+        .article-body h2 {
+            font-size: 20px;
+            color: #e6edf3;
+            margin: 40px 0 16px;
+            padding-left: 12px;
+            border-left: 3px solid #ff7b9c;
+        }
+
+        .article-body p { margin-bottom: 16px; }
+
+        .article-body ul, .article-body ol { margin: 12px 0 16px 24px; }
+        .article-body li { margin-bottom: 8px; }
+
+        .article-body strong { color: #e6edf3; }
+
+        .article-body blockquote {
+            border-left: 3px solid #30363d;
+            padding: 12px 20px;
+            margin: 20px 0;
+            background: #161b22;
+            border-radius: 0 6px 6px 0;
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 32px;
+            transition: opacity 0.2s;
+        }
+
+        .back-link:hover { opacity: 0.75; }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #484f58;
+            font-size: 12px;
+            border-top: 1px solid #21262d;
+        }
+
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+            margin-top: 32px;
+        }
+
+        .share-btn:hover { border-color: #ff7b9c; color: #ff7b9c; }
+
+        .share-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-modal-overlay.active { display: flex; }
+
+        .share-modal {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 680px;
+            width: 95%;
+            text-align: center;
+        }
+
+        .share-modal h3 {
+            font-size: 14px;
+            color: #8b949e;
+            margin-bottom: 16px;
+            font-weight: normal;
+        }
+
+        .share-modal canvas { border-radius: 8px; max-width: 100%; }
+
+        .share-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .share-modal-actions button {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #30363d;
+        }
+
+        .btn-download {
+            background: #238636;
+            color: #fff;
+            border-color: #2ea043 !important;
+        }
+
+        .btn-download:hover { background: #2ea043; }
+
+        .btn-cancel {
+            background: transparent;
+            color: #8b949e;
+        }
+
+        .btn-cancel:hover { color: #c9d1d9; }
+
+        .article-body a { color: #58a6ff; text-decoration: none; }
+        .article-body a:hover { text-decoration: underline; }
+        .article-img { width: 100%; border-radius: 8px; border: 1px solid #30363d; margin: 8px 0 4px; display: block; }
+        .img-caption { font-size: 12px; color: #484f58; text-align: center; margin-bottom: 24px; }
+
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .article-wrap { padding: 0 20px; margin: 40px auto 60px; }
+            .article-title { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="../../index.html" class="nav-logo">XiaoYinXu</a>
+        <ul class="nav-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../resume/">关于我</a></li>
+            <li><a href="https://github.com/GenjiYin" target="_blank">GitHub</a></li>
+        </ul>
+    </nav>
+
+    <div class="article-wrap">
+        <a href="../../index.html" class="back-link">← 返回首页</a>
+
+        <div class="article-header">
+            <div class="article-meta">
+                <span class="post-category cat-talk">杂谈</span>
+                <span class="article-date">2026-12</span>
+            </div>
+            <h1 class="article-title">方法再多都是下注，要紧的是自己定义风险</h1>
+            <p class="article-subtitle">复现了一堆策略，才发现自己从没认真做过一次投资总结。方法再多都是在赌，我能做的，是想清楚自己愿意承担什么，然后清醒地做每一个决定，涨也好跌也好，都知道自己担的是什么。</p>
+            <button class="share-btn" onclick="openShareModal()">↗ 分享这篇文章</button>
+        </div>
+
+        <div class="article-body">
+
+            <p>最近一直在疯狂复现策略、挖掘策略。回看这几年的工作（再加上之前闲得无聊，在宿舍或者自习室里做数据分析、然后根据结果手动下单，投资年限应该也有好几年了），我发现我从来没给自己做过一次真正的投资总结。</p>
+
+            <p>今天不讲什么方法论，只谈谈我的个人感想。以下是随便说的，仅供参考。</p>
+
+            <h2>一、策略再多，本质也都是“赌”</h2>
+
+            <p>高股息、低波、成长、小盘股、白马股、趋势股，做下来都是在押一种风格。每种风格背后有逻辑：股息是实实在在的现金回报，成长靠盈利兑现。但逻辑成立不等于任何时候都有效，<strong>它只在市场愿意为这种特征付价格的阶段有效。</strong></p>
+
+            <p>基本面和量价的区别只是在于投资决策的依据不同。前者是母公司的业绩决定的，后者是个股价格决定的。两者其实都是拿着不同的信息在下注，在押“这类特征未来会被市场定价”。</p>
+
+            <h2>二、CTA 风险平价让我感触最深</h2>
+
+            <p>这是我最近复现的一篇让我感触极深的策略。以往的帖子我们讲过风险平价的原理，各位可以看往期的帖子：<a href="../../quant/risk_parity/">风险平价</a>。</p>
+
+            <p>简单来说，它没有预测哪个品种会涨，只决定每个品种、每个子策略承担多少风险。它是一个复合策略：单个策略各有各的赌注，组合层负责分配资金权重。给你看看用风险平价做出来的 CTA 策略，你可以感受一下：</p>
+
+            <img src="../../figure/CTA风险平价.png" alt="CTA 风险平价组合净值" class="article-img">
+            <p class="img-caption">图：风险平价组合后的 CTA 策略净值</p>
+
+            <p>极其平稳的曲线。但是再看看它的子策略：</p>
+
+            <img src="../../figure/淀粉.png" alt="淀粉子策略净值" class="article-img">
+            <p class="img-caption">图：子策略之一（淀粉）</p>
+
+            <img src="../../figure/PTA.png" alt="PTA 子策略净值" class="article-img">
+            <p class="img-caption">图：子策略之一（PTA）</p>
+
+            <p>可以看到，部分子策略的波动都特别大。但通过风险平价对每个策略做风险预算的等权分配后，组合曲线平滑得让人无法相信。</p>
+
+            <p>所以我的判断是，做到最后可能就是做复合策略。<strong>单个策略负责产生收益来源，组合层负责决定每个赌注占多大。</strong>当我不知道该怎么分配时，风险平价是一个好的默认选择。它在对各资产收益没有看法时，起的是类似 1/N 的作用，只是分的是风险，不是资金。</p>
+
+            <h2>三、风险预算可以外延，但赌注只是上移了一层</h2>
+
+            <p>风险平价本质是风险预算的分配规则，等风险（风险平价）只是预算的一种特例。既然是预算，就可以用数学方法，给我更看好的策略分配更多风险预算。</p>
+
+            <p>这样做，赌注换了一层：从“选哪个策略”变成了“相信这个策略值得多给预算，并且相信它的波动估计”。<strong>赌没有消失，只是移到了波动上。</strong>不过波动有聚集性，比收益好预测得多，所以这一层的赌比选策略那一层更靠得住。</p>
+
+            <h2>四、复盘让人清醒，我很佩服，但仅此而已</h2>
+
+            <p>真正的复盘，是为了认清策略失效的时刻，不是为过拟合找借口。我佩服认真复盘的人，因为他们做投资做得清醒。清醒能让我在策略失效时有心理准备，也能分清失效的原因：风格轮动、策略衰减，还是实现有 bug。三种情况的处理不同。</p>
+
+            <p>复盘不能让我赚更多，也不能预测下一次失效。但“仅此而已”本身就不小，<strong>它让我在回撤里不乱砍、不乱加仓。</strong></p>
+
+            <h2>五、方法不缺，缺的是自己对风险的定义</h2>
+
+            <p>市面上的投资方法多到数不清，大家也都心知肚明。我们是靠学方法入门的，但要真正深入，需要的是对风险的认识，不是再多学几个方法。同一个方法，不同的人能承受的回撤、仓位和持有周期都不一样，用的其实不是同一个策略。<strong>风险只能自己定义。</strong></p>
+
+            <p>我说的是“深入”，不是“精进”。精进很难用曲线定义：短期曲线里运气和市场环境的成分太大，一个认识对了但还在亏的人，和一个认识错了但碰巧赚钱的人，曲线上可能完全反过来。要用曲线来定义“精进”，难度不下于让奔波儿灞（《西游记》里的小妖）去除掉唐僧师徒。不能因为一个人一直亏损，就否定他在市场里的摸爬滚打。</p>
+
+            <p>但认识也不能永远不转化成结果。既然风险要自己定义，检验就看决策和这个定义是否一致：</p>
+
+            <ul>
+                <li>事先定的最大回撤是多少，实际有没有超。</li>
+                <li>策略失效时，是否按预案处理，而不是临时改口。</li>
+                <li>实际承担的风险，是否落在自己事先想承担的范围内。</li>
+            </ul>
+
+            <p>这种检验看的是认识和行动是否一致，不看曲线高低，运气的干扰要小得多。投资者清醒着、痛着做每一步决策，痛是因为清楚自己承担的是什么，不是被动挨打。</p>
+
+            <h2>六、给自己的提醒</h2>
+
+            <ul>
+                <li>风险平价降低的是对单一赌注的依赖，不保证上涨。它要求各子策略长期期望收益为正，而且不会同时失效，比如 2022 年股债同跌时，组合仍会回撤。</li>
+                <li>风险平价只负责分配，池子里放什么仍要自己判断。池子里全是同一种风险暴露，分散不了。</li>
+                <li>按波动加权依赖对波动的估计。估计总是滞后，风格剧烈切换或危机时，相关性上升，分散效果变差。</li>
+                <li>为了达到目标波动而加杠杆，成本和回撤会一起放大。</li>
+                <li>预算倾斜引入的参数越多，回测越容易拟合历史，需要留样本外检验。</li>
+            </ul>
+
+            <h2>写在最后</h2>
+
+            <p>我很佩服那些在市场里认真、清醒、并且感受着疼痛做决策的人。市场不断拍打他们，他们不知道这个决策会不会继续让自己痛，但还是做了，而且是认真地做。</p>
+
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div class="share-modal-overlay" id="shareOverlay" onclick="closeShareModal(event)">
+        <div class="share-modal">
+            <h3>分享卡片预览（链接已复制到剪贴板）</h3>
+            <canvas id="shareCanvas"></canvas>
+            <div class="share-modal-actions">
+                <button class="btn-download" onclick="downloadCard()">下载图片</button>
+                <button class="btn-cancel" onclick="closeShareModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+        本页访问量 <span id="busuanzi_value_page_pv"></span> 次
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        const CARD = {
+            w: 640, h: 360,
+            bg: '#0d1117',
+            border: '#30363d',
+            accent: '#ff7b9c',
+            textPrimary: '#e6edf3',
+            textSecondary: '#8b949e',
+            tagBg: 'rgba(255,123,156,0.12)',
+            tagColor: '#ff7b9c',
+            title: '方法再多都是下注，要紧的是自己定义风险',
+            excerpt: '复现了一堆策略，才发现自己从没认真做过一次投资总结。方法再多都是在赌，我能做的，是想清楚自己愿意承担什么，然后清醒地做每一个决定，涨也好跌也好，都知道自己担的是什么。',
+            author: 'XiaoYinXu',
+            tag: '杂谈',
+            font: '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif'
+        };
+
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const lines = text.split('\n');
+            let curY = y;
+            lines.forEach(line => {
+                const words = line.split('');
+                let row = '';
+                for (let i = 0; i < words.length; i++) {
+                    const test = row + words[i];
+                    if (ctx.measureText(test).width > maxWidth && row) {
+                        ctx.fillText(row, x, curY);
+                        row = words[i];
+                        curY += lineHeight;
+                    } else {
+                        row = test;
+                    }
+                }
+                if (row) { ctx.fillText(row, x, curY); curY += lineHeight; }
+            });
+            return curY;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.arcTo(x + w, y, x + w, y + r, r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+            ctx.lineTo(x + r, y + h);
+            ctx.arcTo(x, y + h, x, y + h - r, r);
+            ctx.lineTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.closePath();
+        }
+
+        function drawCard(canvas, qrImg) {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = CARD.w * dpr;
+            canvas.height = CARD.h * dpr;
+            canvas.style.width = CARD.w + 'px';
+            canvas.style.height = CARD.h + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            ctx.fillStyle = CARD.bg;
+            ctx.fillRect(0, 0, CARD.w, CARD.h);
+
+            ctx.strokeStyle = CARD.border;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0.5, 0.5, CARD.w - 1, CARD.h - 1);
+
+            ctx.fillStyle = CARD.accent;
+            ctx.fillRect(0, 0, CARD.w, 3);
+
+            const pad = 40;
+            const qrSize = 80;
+            const textMaxW = CARD.w - pad * 2 - qrSize - 16;
+
+            ctx.font = 'bold 13px ' + CARD.font;
+            ctx.fillStyle = CARD.textSecondary;
+            ctx.fillText(CARD.author, pad, 44);
+
+            const tagX = pad + ctx.measureText(CARD.author).width + 14;
+            const tagW = ctx.measureText(CARD.tag).width + 16;
+            ctx.fillStyle = CARD.tagBg;
+            roundRect(ctx, tagX, 30, tagW, 20, 4);
+            ctx.fill();
+            ctx.font = 'bold 11px ' + CARD.font;
+            ctx.fillStyle = CARD.tagColor;
+            ctx.fillText(CARD.tag, tagX + 8, 44);
+
+            ctx.strokeStyle = CARD.border;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, 62);
+            ctx.lineTo(CARD.w - pad, 62);
+            ctx.stroke();
+
+            ctx.font = 'bold 22px ' + CARD.font;
+            ctx.fillStyle = CARD.textPrimary;
+            const titleBottom = wrapText(ctx, CARD.title, pad, 96, textMaxW, 34);
+
+            ctx.font = '13px ' + CARD.font;
+            ctx.fillStyle = CARD.textSecondary;
+            wrapText(ctx, CARD.excerpt, pad, titleBottom + 16, textMaxW, 22);
+
+            const site = window.location.href;
+            ctx.font = '12px ' + CARD.font;
+            ctx.fillStyle = CARD.accent;
+            ctx.fillText('↗  ' + site, pad, CARD.h - 24);
+
+            if (qrImg) {
+                const qrX = CARD.w - pad - qrSize;
+                const qrY = Math.round((CARD.h - qrSize) / 2);
+                ctx.fillStyle = '#fff';
+                roundRect(ctx, qrX - 4, qrY - 4, qrSize + 8, qrSize + 8, 6);
+                ctx.fill();
+                ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.textContent = msg;
+            t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:9999;pointer-events:none;opacity:1;transition:opacity 0.5s';
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => document.body.removeChild(t), 500); }, 2000);
+        }
+
+        function openShareModal() {
+            const url = window.location.href;
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            if (isMobile) {
+                if (navigator.share) {
+                    navigator.share({ title: document.title, url: url }).catch(() => {});
+                } else {
+                    const fallbackCopy = () => {
+                        const ta = document.createElement('textarea');
+                        ta.value = url;
+                        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px';
+                        document.body.appendChild(ta);
+                        ta.focus(); ta.select();
+                        const ok = document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return ok;
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url).then(() => showToast('链接已复制')).catch(() => {
+                            fallbackCopy(); showToast('链接已复制');
+                        });
+                    } else {
+                        fallbackCopy(); showToast('链接已复制');
+                    }
+                }
+                return;
+            }
+            // desktop: auto copy link
+            navigator.clipboard.writeText(url).catch(() => {});
+
+            const tmp = document.createElement('div');
+            tmp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+            document.body.appendChild(tmp);
+            const qr = new QRCode(tmp, {
+                text: url,
+                width: 160,
+                height: 160,
+                colorDark: '#000',
+                colorLight: '#fff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            const qrImg = tmp.querySelector('img') || tmp.querySelector('canvas');
+            const finish = (src) => {
+                const img = new Image();
+                img.onload = () => {
+                    document.body.removeChild(tmp);
+                    drawCard(document.getElementById('shareCanvas'), img);
+                    document.getElementById('shareOverlay').classList.add('active');
+                };
+                img.src = src;
+            };
+
+            if (qrImg && qrImg.tagName === 'CANVAS') {
+                finish(qrImg.toDataURL());
+            } else if (qrImg && qrImg.src) {
+                finish(qrImg.src);
+            } else {
+                setTimeout(() => {
+                    const el = tmp.querySelector('img') || tmp.querySelector('canvas');
+                    if (el) finish(el.tagName === 'CANVAS' ? el.toDataURL() : el.src);
+                    else {
+                        document.body.removeChild(tmp);
+                        drawCard(document.getElementById('shareCanvas'), null);
+                        document.getElementById('shareOverlay').classList.add('active');
+                    }
+                }, 100);
+            }
+        }
+
+        function closeShareModal(e) {
+            if (!e || e.target === document.getElementById('shareOverlay')) {
+                document.getElementById('shareOverlay').classList.remove('active');
+            }
+        }
+
+        function downloadCard() {
+            const canvas = document.getElementById('shareCanvas');
+            const a = document.createElement('a');
+            a.download = 'risk-definition-card.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        }
+    </script>
+
+</body>
+</html>
+
+
+
