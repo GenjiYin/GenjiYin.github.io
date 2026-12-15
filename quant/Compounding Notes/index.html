@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>往账户里加钱，也是一次下注 — XiaoYinXu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            min-height: 100vh;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #21262d;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .nav-logo {
+            font-size: 18px;
+            font-weight: bold;
+            color: #58a6ff;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #c9d1d9; }
+
+        .article-wrap {
+            max-width: 860px;
+            margin: 60px auto 80px;
+            padding: 0 40px;
+        }
+
+        .article-header {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #21262d;
+        }
+
+        .article-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .post-category {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .cat-quant { background: rgba(52,152,219,0.15); color: #58a6ff; border: 1px solid rgba(52,152,219,0.3); }
+
+        .article-date {
+            font-size: 12px;
+            color: #484f58;
+        }
+
+        .article-title {
+            font-size: 28px;
+            color: #e6edf3;
+            font-weight: bold;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .article-subtitle {
+            font-size: 15px;
+            color: #8b949e;
+            line-height: 1.7;
+        }
+
+        .article-body {
+            font-size: 15px;
+            line-height: 1.9;
+            color: #c9d1d9;
+        }
+
+        .article-body h2 {
+            font-size: 20px;
+            color: #e6edf3;
+            margin: 40px 0 16px;
+            padding-left: 12px;
+            border-left: 3px solid #58a6ff;
+        }
+
+        .article-body p { margin-bottom: 16px; }
+
+        .article-body ul, .article-body ol { margin: 12px 0 16px 24px; }
+        .article-body li { margin-bottom: 8px; }
+
+        .article-body strong { color: #e6edf3; }
+
+        .article-body blockquote {
+            border-left: 3px solid #30363d;
+            padding: 12px 20px;
+            margin: 20px 0;
+            background: #161b22;
+            border-radius: 0 6px 6px 0;
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        .article-body table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+        .article-body th { background: #161b22; color: #8b949e; font-weight: bold; padding: 10px 12px; text-align: center; border: 1px solid #21262d; font-size: 13px; }
+        .article-body td { padding: 10px 12px; border: 1px solid #21262d; vertical-align: top; text-align: center; }
+        .article-body tr:nth-child(even) td { background: #0d1117; }
+        .article-body tr:nth-child(odd) td { background: #161b22; }
+
+        .article-img { width: 100%; border-radius: 8px; border: 1px solid #30363d; margin: 8px 0 4px; display: block; }
+        .img-caption { font-size: 12px; color: #484f58; text-align: center; margin-bottom: 24px; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 32px;
+            transition: opacity 0.2s;
+        }
+
+        .back-link:hover { opacity: 0.75; }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #484f58;
+            font-size: 12px;
+            border-top: 1px solid #21262d;
+        }
+
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+            margin-top: 32px;
+        }
+
+        .share-btn:hover { border-color: #58a6ff; color: #58a6ff; }
+
+        .share-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .share-modal-overlay.active { display: flex; }
+
+        .share-modal {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 680px;
+            width: 95%;
+            text-align: center;
+        }
+
+        .share-modal h3 {
+            font-size: 14px;
+            color: #8b949e;
+            margin-bottom: 16px;
+            font-weight: normal;
+        }
+
+        .share-modal canvas { border-radius: 8px; max-width: 100%; }
+
+        .share-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .share-modal-actions button {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #30363d;
+        }
+
+        .btn-download {
+            background: #238636;
+            color: #fff;
+            border-color: #2ea043 !important;
+        }
+
+        .btn-download:hover { background: #2ea043; }
+
+        .btn-cancel {
+            background: transparent;
+            color: #8b949e;
+        }
+
+        .btn-cancel:hover { color: #c9d1d9; }
+
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .article-wrap { padding: 0 20px; margin: 40px auto 60px; }
+            .article-title { font-size: 22px; }
+            .article-body table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="../../index.html" class="nav-logo">XiaoYinXu</a>
+        <ul class="nav-links">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../resume/">关于我</a></li>
+            <li><a href="https://github.com/GenjiYin" target="_blank">GitHub</a></li>
+        </ul>
+    </nav>
+
+    <div class="article-wrap">
+        <a href="../../index.html" class="back-link">← 返回首页</a>
+
+        <div class="article-header">
+            <div class="article-meta">
+                <span class="post-category cat-quant">量化交易</span>
+                <span class="article-date">2026-12</span>
+            </div>
+            <h1 class="article-title">往账户里加钱，也是一次下注</h1>
+            <p class="article-subtitle">把一半资金一次性加进账户、花了两个月才回本，让我开始琢磨入资方式——哪天加、一次加多少——到底会不会影响最终的收益。</p>
+            <button class="share-btn" onclick="openShareModal()">↗ 分享这篇文章</button>
+        </div>
+
+        <div class="article-body">
+
+            <p>我把将近一半的资金一次性加进账户，结果花了两个月才回本。</p>
+
+            <p>那两个月我才明白一件事：往账户里加钱的那一天，本身就是一次下注。我当时只想着「钱放进去才能赚钱」，没想过「哪天放」「一次放多少」会不会有差别。所以心血来潮，用一段 7 年的可转债策略历史走势，看看入资方法会不会影响我的净值收益。</p>
+
+            <h2>一、加钱那天，账户会直接「跳」一下</h2>
+
+            <p>假设账户里本来有 100 万，你在某一天再加 100 万，一共投入 200 万。下面这张图里，灰线是「没加钱」的 100 万；另外三条线是同样加 100 万，只是挑了不同的日子：</p>
+
+            <img src="../../figure/加仓净值曲线.png" alt="同样加 100 万，只是挑了不同的日子，净值曲线的差异" class="article-img">
+
+            <ul>
+                <li><strong>绿线</strong>：加在事后看最好的一天（2021-02-08），到现在 236 万。</li>
+                <li><strong>蓝线</strong>：随便挑一天，到现在 215 万。</li>
+                <li><strong>红线</strong>：加在事后看最差的一天（2026-01-23），到现在只剩 191 万，比投入的 200 万还少 9 万。</li>
+            </ul>
+
+            <p>三条线都在加钱那天突然往上跳一大截，然后各走各的。跳上去以后，这 100 万就开始随市场涨跌了。所以同样是加 100 万，最好和最差的一天，到现在差了 45 万——而且哪天好、哪天差，要事后才知道。</p>
+
+            <h2>二、我那两个月，算倒霉吗</h2>
+
+            <p>我拿这段历史算了一下：把 100 万加进去之后，前两个星期（10 个交易日）亏钱的可能有多大？</p>
+
+            <table>
+                <thead>
+                    <tr><th></th><th>转债策略</th><th>转债指数</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>前两周亏钱的比例</td><td>51%</td><td>43%</td></tr>
+                    <tr><td>亏钱的话，平均亏多少</td><td>2.2%（加进去的 100 万亏 2.2 万）</td><td>1.3%</td></tr>
+                    <tr><td>最坏的一次</td><td>亏 13.8%（13.8 万）</td><td>亏 7.2%</td></tr>
+                </tbody>
+            </table>
+
+            <p>也就是说，<strong>刚加进去就亏，大约是一半对一半的事</strong>，不是我特别倒霉。</p>
+
+            <p>再看亏了以后多久能回到加钱那天的水平：</p>
+
+            <ul>
+                <li>只要是亏了，中位数大约 <strong>1 到 1.5 个月</strong>回本（策略 31 个交易日，指数 24 个）。</li>
+                <li>如果前两周亏了 3% 以上，中位数要 <strong>3.5 到 4 个月</strong>（策略 90 个交易日，指数约 70 个）。</li>
+                <li>亏了 3% 以上的，两个月内能回本的只有 29%（策略）到 38%（指数）。</li>
+            </ul>
+
+            <p>所以我「两个月补回来」，在这段历史里算是中间偏慢，但不算罕见。如果当时亏得再多一点，可能就要拖到半年。</p>
+
+            <p>还有一点我当时没想到：<strong>加进去的钱越多，同样的涨跌，账户里的数字就越大。</strong>账户 100 万的时候，跌 2% 是 2 万；一次加到 200 万，同样跌 2% 就是 4 万。亏的比例没变，心理上和现金上的感觉都放大了一倍。</p>
+
+            <h2>三、拆开加，运气的成分会小很多</h2>
+
+            <p>如果这 100 万不是一天加完，而是拆成几笔呢？</p>
+
+            <img src="../../figure/拆分资金入资净值.png" alt="一次性加钱与拆开加钱的净值曲线对比" class="article-img">
+            <p class="img-caption">图里黑色虚线是累计投入的钱。蓝线是每月加一笔，没有大「断崖」，像爬楼梯一样往上，最后落在 214 万。绿线和红线是一次性加的，一个大跳升，结果一个高一个低。</p>
+
+            <p>再看拆成几笔，最后账户总资产大概落在什么范围（十次有九次落在条的范围内）：</p>
+
+            <img src="../../figure/加仓的盈亏统计.png" alt="不同加法下账户总资产的分布范围" class="article-img">
+            <p class="img-caption">十次有九次落在条的范围内的账户总资产区间</p>
+
+            <table>
+                <thead>
+                    <tr><th>加法</th><th>到现在总资产的范围</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>一次性全加</td><td>199～231 万</td></tr>
+                    <tr><td>拆成 4 笔</td><td>207～223 万</td></tr>
+                    <tr><td>拆成 12 笔</td><td>210～219 万</td></tr>
+                    <tr><td>每月加一笔</td><td>213～216 万</td></tr>
+                </tbody>
+            </table>
+
+            <p>注意一点：<strong>拆开加不会让你多赚。</strong>不管拆成几笔，中间的结果都差不多，都是 214 万多一点。拆开的好处只有一个：不会被某一天的运气左右。一次性加，可能多赚 20 多万，也可能一分没赚甚至亏；每月加，基本稳定在 213～216 万。</p>
+
+            <h2>四、每月加的话，哪天加重要吗</h2>
+
+            <p>我还做了另一个测试：本金 100 万，之后每个月加本金的 2%（2 万），连续加了约 7 年，一共加了 178 万。每个月具体挑哪天加，我比较了几种「聪明」的办法——月初加、月末加、账户跌了 2% 或 4% 再加、创 60 日新高后加——都跟「每月随便挑一天」比。</p>
+
+            <p>结果是：这几种办法，最后账户里的钱和随便挑一天相比，差别都不到 1 万元（账户总共约 292 万）。就算每个月都刚好买在当月最低点，也只多赚 5 万左右，而这只有事后看走势才做得到。</p>
+
+            <p>「跌了再加」也没占到便宜。前一天回撤 2% 以上再买，之后一个月的平均收益反而略低（0.13 个百分点），差别在随机波动范围内。</p>
+
+            <p>所以每月固定加一笔，不用花精力找「最佳日子」。</p>
+
+            <h2>五、我现在的做法</h2>
+
+            <ul>
+                <li><strong>加的钱不到账户的 10%</strong>：想加就加，影响很小。</li>
+                <li><strong>加得多（比如我那次将近一半）</strong>：拆开加。至少拆成 6 到 12 笔，每月一笔最省心。</li>
+                <li><strong>别指望挑日子</strong>：月初、月末、跌了再加，在这段历史里都没有可靠的优势。</li>
+                <li><strong>加之前先想一个问题</strong>：加进去以后，如果两周内账户亏了 5%，我受得了吗？受不了，就说明一次加得太多。</li>
+            </ul>
+
+            <h2>说明</h2>
+
+            <ul>
+                <li>上面所有数字来自两条历史回测净值（一个可转债策略、一个中证转债指数）、一段约 7 年的历史。换一段历史，最好和最差的日子会变，但「一次性加，运气成分大；拆开加，运气成分小」这个规律不会变。</li>
+                <li>这是我自己的经验和计算，不构成投资建议。</li>
+            </ul>
+
+        </div>
+    </div>
+
+    <!-- 分享弹窗 -->
+    <div class="share-modal-overlay" id="shareOverlay" onclick="closeShareModal(event)">
+        <div class="share-modal">
+            <h3>分享卡片预览（链接已复制到剪贴板）</h3>
+            <canvas id="shareCanvas"></canvas>
+            <div class="share-modal-actions">
+                <button class="btn-download" onclick="downloadCard()">下载图片</button>
+                <button class="btn-cancel" onclick="closeShareModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+        本页访问量 <span id="busuanzi_value_page_pv"></span> 次
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        const CARD = {
+            w: 640, h: 360,
+            bg: '#0d1117',
+            border: '#30363d',
+            accent: '#58a6ff',
+            textPrimary: '#e6edf3',
+            textSecondary: '#8b949e',
+            tagBg: 'rgba(52,152,219,0.15)',
+            tagColor: '#58a6ff',
+            title: '往账户里加钱，也是一次下注',
+            excerpt: '往账户里加钱，本身也是一次下注。用 7 年可转债策略历史回测，对比一次性加钱和拆开加钱对最终收益的影响——一次性加，运气成分大；拆开加，运气成分小。',
+            author: 'XiaoYinXu',
+            tag: '量化交易',
+            font: '"PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif'
+        };
+
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const lines = text.split('\n');
+            let curY = y;
+            lines.forEach(line => {
+                const words = line.split('');
+                let row = '';
+                for (let i = 0; i < words.length; i++) {
+                    const test = row + words[i];
+                    if (ctx.measureText(test).width > maxWidth && row) {
+                        ctx.fillText(row, x, curY);
+                        row = words[i];
+                        curY += lineHeight;
+                    } else {
+                        row = test;
+                    }
+                }
+                if (row) { ctx.fillText(row, x, curY); curY += lineHeight; }
+            });
+            return curY;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.arcTo(x + w, y, x + w, y + r, r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+            ctx.lineTo(x + r, y + h);
+            ctx.arcTo(x, y + h, x, y + h - r, r);
+            ctx.lineTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.closePath();
+        }
+
+        function drawCard(canvas, qrImg) {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = CARD.w * dpr;
+            canvas.height = CARD.h * dpr;
+            canvas.style.width = CARD.w + 'px';
+            canvas.style.height = CARD.h + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            ctx.fillStyle = CARD.bg;
+            ctx.fillRect(0, 0, CARD.w, CARD.h);
+
+            ctx.strokeStyle = CARD.border;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(0.5, 0.5, CARD.w - 1, CARD.h - 1);
+
+            ctx.fillStyle = CARD.accent;
+            ctx.fillRect(0, 0, CARD.w, 3);
+
+            const pad = 40;
+            const qrSize = 80;
+            const textMaxW = CARD.w - pad * 2 - qrSize - 16;
+
+            ctx.font = 'bold 13px ' + CARD.font;
+            ctx.fillStyle = CARD.textSecondary;
+            ctx.fillText(CARD.author, pad, 44);
+
+            const tagX = pad + ctx.measureText(CARD.author).width + 14;
+            const tagW = ctx.measureText(CARD.tag).width + 16;
+            ctx.fillStyle = CARD.tagBg;
+            roundRect(ctx, tagX, 30, tagW, 20, 4);
+            ctx.fill();
+            ctx.font = 'bold 11px ' + CARD.font;
+            ctx.fillStyle = CARD.tagColor;
+            ctx.fillText(CARD.tag, tagX + 8, 44);
+
+            ctx.strokeStyle = CARD.border;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, 62);
+            ctx.lineTo(CARD.w - pad, 62);
+            ctx.stroke();
+
+            ctx.font = 'bold 22px ' + CARD.font;
+            ctx.fillStyle = CARD.textPrimary;
+            const titleBottom = wrapText(ctx, CARD.title, pad, 96, textMaxW, 34);
+
+            ctx.font = '13px ' + CARD.font;
+            ctx.fillStyle = CARD.textSecondary;
+            wrapText(ctx, CARD.excerpt, pad, titleBottom + 16, textMaxW, 22);
+
+            const site = window.location.href;
+            ctx.font = '12px ' + CARD.font;
+            ctx.fillStyle = CARD.accent;
+            ctx.fillText('↗  ' + site, pad, CARD.h - 24);
+
+            if (qrImg) {
+                const qrX = CARD.w - pad - qrSize;
+                const qrY = Math.round((CARD.h - qrSize) / 2);
+                ctx.fillStyle = '#fff';
+                roundRect(ctx, qrX - 4, qrY - 4, qrSize + 8, qrSize + 8, 6);
+                ctx.fill();
+                ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.textContent = msg;
+            t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:9999;pointer-events:none;opacity:1;transition:opacity 0.5s';
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => document.body.removeChild(t), 500); }, 2000);
+        }
+
+        function openShareModal() {
+            const url = window.location.href;
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            if (isMobile) {
+                if (navigator.share) {
+                    navigator.share({ title: document.title, url: url }).catch(() => {});
+                } else {
+                    const fallbackCopy = () => {
+                        const ta = document.createElement('textarea');
+                        ta.value = url;
+                        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px';
+                        document.body.appendChild(ta);
+                        ta.focus(); ta.select();
+                        const ok = document.execCommand('copy');
+                        document.body.removeChild(ta);
+                        return ok;
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(url).then(() => showToast('链接已复制')).catch(() => {
+                            fallbackCopy(); showToast('链接已复制');
+                        });
+                    } else {
+                        fallbackCopy(); showToast('链接已复制');
+                    }
+                }
+                return;
+            }
+            // desktop: auto copy link
+            navigator.clipboard.writeText(url).catch(() => {});
+
+            const tmp = document.createElement('div');
+            tmp.style.cssText = 'position:absolute;left:-9999px;top:-9999px;';
+            document.body.appendChild(tmp);
+            const qr = new QRCode(tmp, {
+                text: url,
+                width: 160,
+                height: 160,
+                colorDark: '#000',
+                colorLight: '#fff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            const qrImg = tmp.querySelector('img') || tmp.querySelector('canvas');
+            const finish = (src) => {
+                const img = new Image();
+                img.onload = () => {
+                    document.body.removeChild(tmp);
+                    drawCard(document.getElementById('shareCanvas'), img);
+                    document.getElementById('shareOverlay').classList.add('active');
+                };
+                img.src = src;
+            };
+
+            if (qrImg && qrImg.tagName === 'CANVAS') {
+                finish(qrImg.toDataURL());
+            } else if (qrImg && qrImg.src) {
+                finish(qrImg.src);
+            } else {
+                setTimeout(() => {
+                    const el = tmp.querySelector('img') || tmp.querySelector('canvas');
+                    if (el) finish(el.tagName === 'CANVAS' ? el.toDataURL() : el.src);
+                    else {
+                        document.body.removeChild(tmp);
+                        drawCard(document.getElementById('shareCanvas'), null);
+                        document.getElementById('shareOverlay').classList.add('active');
+                    }
+                }, 100);
+            }
+        }
+
+        function closeShareModal(e) {
+            if (!e || e.target === document.getElementById('shareOverlay')) {
+                document.getElementById('shareOverlay').classList.remove('active');
+            }
+        }
+
+        function downloadCard() {
+            const canvas = document.getElementById('shareCanvas');
+            const a = document.createElement('a');
+            a.download = 'compounding-notes-card.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        }
+    </script>
+
+</body>
+</html>
