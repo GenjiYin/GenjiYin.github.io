@@ -200,7 +200,20 @@
             border-bottom: 1px solid #21262d;
         }
 
-        .post-list { list-style: none; }
+        .post-list {
+            list-style: none;
+            max-height: 640px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: #30363d transparent;
+        }
+
+        .post-list::-webkit-scrollbar { width: 8px; }
+        .post-list::-webkit-scrollbar-track { background: transparent; }
+        .post-list::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        .post-list::-webkit-scrollbar-thumb:hover { background: #484f58; }
 
         .post-item {
             padding: 20px 0;
@@ -370,7 +383,7 @@
                         <span class="post-category cat-quant">量化交易</span>
                         <span class="post-date">2026-12</span>
                     </div>
-                    <a href="./quant/Compounding Notes/" class="post-title">往账户里加钱，也是一次下注</a>
+                    <a href="./quant/Compounding Notes/" class="post-title">加仓也要定投：一把梭，是在赌运气</a>
                     <p class="post-excerpt">往账户里加钱，本身也是一次下注。用 7 年可转债策略历史回测，对比一次性加钱和拆开加钱对最终收益的影响——一次性加，运气成分大；拆开加，运气成分小。</p>
                 </li>
 
